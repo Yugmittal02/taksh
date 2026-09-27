@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
+import { lazy, Suspense } from 'react';
 
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
@@ -7,19 +8,33 @@ import Footer from './components/Footer';
 import { AuthProvider } from './context/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
 
-import Landing from './pages/Landing';
-import Search from './pages/Search';
-import TeacherProfile from './pages/TeacherProfile';
-import ApplyTeacher from './pages/ApplyTeacher';
-import Login from './pages/Login';
-import TeacherDashboard from './pages/Dashboards/TeacherDashboard';
-import StudentDashboard from './pages/Dashboards/StudentDashboard';
-import AdminDashboard from './pages/Dashboards/AdminDashboard';
-import SchoolDashboard from './pages/Dashboards/SchoolDashboard';
-
-import TrustAndSafety from './pages/TrustAndSafety';
-
 import AnnouncementBanner from './components/AnnouncementBanner';
+
+/* Lazy-load all pages for code splitting — drastically reduces initial bundle */
+const Landing = lazy(() => import('./pages/Landing'));
+const Search = lazy(() => import('./pages/Search'));
+const TeacherProfile = lazy(() => import('./pages/TeacherProfile'));
+const ApplyTeacher = lazy(() => import('./pages/ApplyTeacher'));
+const Login = lazy(() => import('./pages/Login'));
+const TeacherDashboard = lazy(() => import('./pages/Dashboards/TeacherDashboard'));
+const StudentDashboard = lazy(() => import('./pages/Dashboards/StudentDashboard'));
+const AdminDashboard = lazy(() => import('./pages/Dashboards/AdminDashboard'));
+const SchoolDashboard = lazy(() => import('./pages/Dashboards/SchoolDashboard'));
+const TrustAndSafety = lazy(() => import('./pages/TrustAndSafety'));
+
+/* Loading spinner shown while lazy chunks load */
+const PageLoader = () => (
+  <div style={{ minHeight: '60vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+    <div style={{
+      width: 40, height: 40,
+      border: '3px solid #e5e7eb',
+      borderTopColor: 'var(--primary, #6366f1)',
+      borderRadius: '50%',
+      animation: 'spin .6s linear infinite',
+    }} />
+    <style>{`@keyframes spin { to { transform: rotate(360deg) } }`}</style>
+  </div>
+);
 
 /* Pages that use Navbar + Footer */
 const PublicLayout = ({ children }) => (
@@ -43,6 +58,7 @@ const DashLayout = ({ children }) => (
 function App() {
   return (
     <BrowserRouter>
+      <Suspense fallback={<PageLoader />}>
       <Routes>
         {/* Public Pages */}
         <Route path="/" element={<PublicLayout><Landing /></PublicLayout>} />
@@ -72,6 +88,7 @@ function App() {
           </PublicLayout>
         } />
       </Routes>
+      </Suspense>
     </BrowserRouter>
   );
 }
